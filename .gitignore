@@ -1,0 +1,11 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated telemetry logs
+telemetry_log.csv
+
+# OS files
+.DS_Store
+Thumbs.db
