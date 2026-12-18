@@ -1,0 +1,113 @@
+#VRML_SIM R2023b utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/road/protos/StraightRoadSegment.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/vehicles/protos/tesla/TeslaModel3.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/traffic/protos/HighwayPole.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/obstacles/protos/OilBarrel.proto"
+
+WorldInfo {
+  info [
+    "Smart Tesla Model 3 Simulation - Upgraded from dersamy/Webots-ACC"
+    "Features: ACC, Obstacle Detection (AEB), Lane Following, Smart Lighting, Context-Aware Speed"
+  ]
+  title "Smart Car Simulation (Webots-ACC Upgraded)"
+  basicTimeStep 10
+}
+Viewpoint {
+  orientation -0.18 0.35 0.92 2.35
+  position -14 -10 7.5
+  follow "vehicle(1)"
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+
+# Straight highway segment with 2 lanes and dashed lane divider
+StraightRoadSegment {
+  translation 0 0 0
+  width 7.5
+  length 300
+  numberOfLanes 2
+  lines [
+    RoadLine {
+      type "dashed"
+      color 1 1 1
+      width 0.15
+    }
+  ]
+}
+
+# Lead Vehicle (Red Tesla Model 3 - Manual / Scenario Driver)
+TeslaModel3 {
+  translation 18 1.85 0.4
+  rotation 0 0 1 0
+  name "lead_vehicle"
+  color 1 0 0
+  controller "lead_vehicle_controller"
+}
+
+# Smart Ego Vehicle (Grey Tesla Model 3 - AI Controller)
+TeslaModel3 {
+  translation 0 1.85 0.4
+  rotation 0 0 1 0
+  name "vehicle(1)"
+  color 0.45 0.48 0.52
+  controller "smart_tesla_controller"
+  sensorsSlotFront [
+    DistanceSensor {
+      translation 0.2 0 0.1
+      name "ds_front"
+      type "sonar"
+      lookupTable [
+        0 0 0
+        25 25 0
+      ]
+      aperture 0.35
+    }
+    DistanceSensor {
+      translation 0.15 0.45 0.1
+      rotation 0 0 1 0.25
+      name "ds_left"
+      type "sonar"
+      lookupTable [
+        0 0 0
+        25 25 0
+      ]
+      aperture 0.3
+    }
+    DistanceSensor {
+      translation 0.15 -0.45 0.1
+      rotation 0 0 1 -0.25
+      name "ds_right"
+      type "sonar"
+      lookupTable [
+        0 0 0
+        25 25 0
+      ]
+      aperture 0.3
+    }
+    Camera {
+      translation 0.1 0 0.45
+      name "camera"
+      width 128
+      height 64
+      fieldOfView 1.0
+    }
+    GPS {
+      name "gps"
+    }
+    LightSensor {
+      translation 0.1 0 0.5
+      name "light_sensor"
+    }
+  ]
+}
+
+# Static obstacle in adjacent lane / shoulder for AEB testing
+OilBarrel {
+  translation 95 1.85 0.44
+  name "test_obstacle_1"
+}
